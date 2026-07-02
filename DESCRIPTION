@@ -1,0 +1,19 @@
+Package: categoricalCalibrator
+Type: Package
+Title: Cross-Check 'categorical' MCA Against a From-Scratch Reference and FactoMineR
+Version: 0.1.0
+Authors@R: person("Raymond", "Li", role = c("aut", "cre"),
+    email = "91818244+raymondli-me@users.noreply.github.com")
+Description: A tiny companion to the MIT-licensed 'categorical' package. Given a fitted
+    'categorical' MCA object, it recomputes the same specific MCA two independent ways --
+    a heavily commented from-scratch base-R SVD (the reference) and FactoMineR -- and lines
+    every eigenvalue, coordinate, contribution and squared cosine up side by side with the
+    differences ranked, so any disagreement surfaces immediately. Licensed GPL-3 because it
+    imports FactoMineR (GPL); this keeps the 'categorical' package itself free of copyleft.
+License: GPL-3
+Encoding: UTF-8
+Imports: FactoMineR
+Suggests: categorical
+Remotes: raymondli-me/categorical
+RoxygenNote: 7.3.1
+URL: https://github.com/raymondli-me/categorical-calibrator
