@@ -104,3 +104,27 @@ calibrate <- function(fit, dims = 3) {
   fm_cl <- as.integer(hc$data.clust[as.character(seq_len(fit$n)), "clust"])
   list(compare = cmp, summary = summ, hcpc_ari = round(.ari(as.integer(fit$clusters), fm_cl), 3))
 }
+
+#' Descriptive summary of a calibration: overall stats, per-metric, top discrepancies.
+#'
+#' @param cal  the list returned by `calibrate()`.
+#' @param top  number of largest discrepancies to list.
+#' @param tol  agreement tolerance for the "within tolerance" count.
+#' @return list(overall = data.frame, by_metric = data.frame, top = data.frame).
+#' @export
+calibration_report <- function(cal, top = 5, tol = 1e-8) {
+  cmp <- cal$compare; d <- cmp$max_abs_diff
+  e <- function(x) formatC(x, format = "e", digits = 2)
+  overall <- data.frame(
+    Statistic = c("Numbers checked", "Max |diff|", "Mean |diff|", "Median |diff|",
+                  sprintf("N exceeding %.0e", tol), "% within tolerance", "HCPC ARI"),
+    Value = c(as.character(nrow(cmp)), e(max(d)), e(mean(d)), e(stats::median(d)),
+              as.character(sum(d > tol)), paste0(round(100 * mean(d <= tol), 2), "%"),
+              as.character(cal$hcpc_ari)),
+    check.names = FALSE)
+  by_metric <- do.call(rbind, lapply(split(cmp, cmp$metric), function(s)
+    data.frame(Metric = s$metric[1], N = nrow(s), "Max |diff|" = signif(max(s$max_abs_diff), 3),
+               "Mean |diff|" = signif(mean(s$max_abs_diff), 3), check.names = FALSE)))
+  top_tab <- utils::head(cmp[order(-cmp$max_abs_diff), ], top)
+  list(overall = overall, by_metric = by_metric, top = top_tab)
+}
